@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# mixer: 元の WAV(変換後のファイルだけをコミットする)
+/audio-src
