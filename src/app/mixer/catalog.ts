@@ -91,7 +91,23 @@ const a2: Song = {
   initial: '11',
 }
 
-export const songs: readonly Song[] = [a1, a2]
+/** 4 トラック、1 周 40 秒 */
+const ioi: Song = {
+  id: 'ioi',
+  title: 'Interlude, or Improvisation',
+  bpm: 96,
+  bars: 16,
+  meter: [4, 4],
+  pulse: [1],
+  // prettier-ignore
+  pads: [
+    { color: '#f9a91f', file: 'guitar' }, { color: '#f9521f', file: 'beat' }, { color: '#5a48fa', file: 'crow' }, { color: '#1ff9b8', file: 'piano' },
+    null, null, null, null,
+  ],
+  initial: '01',
+}
+
+export const songs: readonly Song[] = [a1, a2, ioi]
 
 export const findSong = (id: string, list: readonly Song[] = songs): Song | undefined =>
   list.find((song) => song.id === id)
