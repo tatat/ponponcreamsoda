@@ -43,6 +43,17 @@ const round = (value: number) => Math.round(value * 10) / 10
 
 export const hslToCss = ({ h, s, l }: Hsl): string => `hsl(${round(h)} ${round(s)}% ${round(l)}%)`
 
+/**
+ * 明滅の色を、いちばん明るい色から点灯時の色まで steps 段階で並べる。
+ * 先頭(0)が点灯時の色、末尾(steps)が明滅の瞬間の色。
+ */
+export const pulseSteps = (color: string, steps: number): string[] => {
+  const hsl = hexToHsl(color)
+  return Array.from({ length: steps + 1 }, (_, step) =>
+    hslToCss({ ...hsl, l: Math.min(100, hsl.l + (PULSE_LIGHTNESS * step) / steps) }),
+  )
+}
+
 /** 点灯時の色から、明滅と消灯の色を決める */
 export const padColors = (color: string): PadColors => {
   const hsl = hexToHsl(color)

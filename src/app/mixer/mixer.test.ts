@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PAD_COUNT, songs } from './catalog'
 import type { Song } from './catalog'
-import { padColors, hexToHsl } from './color'
+import { padColors, hexToHsl, pulseSteps } from './color'
 import { buildCueUrl, formatPattern, parseCueParams, parseCueText, parsePattern, samePattern } from './cue'
 import { barSeconds, chaseLevel, loopSeconds, pulseOnsets, secondsSincePulse } from './timing'
 
@@ -162,6 +162,19 @@ describe('color', () => {
       off: 'hsl(0 15% 25%)',
     })
     expect(padColors('#808080').off).toBe('hsl(0 0% 25%)')
+  })
+
+  it('明滅の色を、点灯時の色からいちばん明るい色まで段階で並べる', () => {
+    const steps = pulseSteps('#ff0000', 4)
+    expect(steps).toEqual([
+      'hsl(0 100% 50%)',
+      'hsl(0 100% 53%)',
+      'hsl(0 100% 56%)',
+      'hsl(0 100% 59%)',
+      'hsl(0 100% 62%)',
+    ])
+    expect(steps[0]).toBe(padColors('#ff0000').on)
+    expect(steps[4]).toBe(padColors('#ff0000').pulse)
   })
 })
 

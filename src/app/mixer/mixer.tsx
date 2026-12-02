@@ -6,7 +6,7 @@ import { TbCamera, TbCameraOff, TbPlayerPlayFilled, TbPlayerStopFilled, TbX } fr
 import { siteOrigin } from '@/config'
 import { PAD_COUNT } from './catalog'
 import type { Song } from './catalog'
-import { padColors } from './color'
+import { padColors, pulseSteps } from './color'
 import { parseCueParams, parseCueText, samePattern } from './cue'
 import type { Cue, Pattern } from './cue'
 import { MixerEngine } from './engine'
@@ -15,8 +15,10 @@ import type { CameraDevice } from './scanner'
 import { barSeconds, chaseLevel, loopSeconds, pulseOnsets, secondsSincePulse } from './timing'
 
 const CAMERA_KEY = 'mixer.camera'
-/** 明滅で明るくなっている時間(秒) */
-const PULSE_SECONDS = 0.15
+/** 明滅が、いちばん明るい状態から点灯時の色に戻るまでの時間(秒) */
+const PULSE_SECONDS = 0.22
+/** 明滅の明るさの段階の数 */
+const PULSE_STEPS = 12
 /** 長押しと判定するまでの時間(ミリ秒) */
 const LONG_PRESS = 500
 /** トーストを出しておく時間(ミリ秒) */
@@ -119,7 +121,6 @@ const styles = {
     button {
       aspect-ratio: 1;
       background: ${emptyColor(0)};
-      transition: background-color 0.1s linear;
       cursor: default;
     }
   `,
@@ -475,7 +476,13 @@ function Player({ initial }: { initial: Cue }) {
     [releaseWakeLock],
   )
 
-  const padColorList = useMemo(() => song.pads.map((slot) => (slot ? padColors(slot.color) : null)), [song])
+  const padColorList = useMemo(
+    () =>
+      song.pads.map((slot) =>
+        slot ? { off: padColors(slot.color).off, steps: pulseSteps(slot.color, PULSE_STEPS) } : null,
+      ),
+    [song],
+  )
 
   // パッドとプログレスの描画。React の再レンダリングを経由せず、エンジンの再生位置から毎フレーム決める
   useEffect(() => {
@@ -490,7 +497,9 @@ function Player({ initial }: { initial: Cue }) {
     const draw = () => {
       const engine = engineRef.current
       const position = engine?.position() ?? null
-      const pulsing = position !== null && secondsSincePulse(onsets, position) < PULSE_SECONDS
+      // 明滅の明るさは、直近の拍からの経過時間だけで決める。描画が 1 コマ遅れても、次のコマで正しい明るさに戻る
+      const sincePulse = position === null ? Infinity : secondsSincePulse(onsets, position)
+      const pulseStep = Math.round(Math.max(0, 1 - sincePulse / PULSE_SECONDS) * PULSE_STEPS)
       const inBar = position === null ? null : position % bar
 
       let emptyOrder = 0
@@ -499,7 +508,7 @@ function Player({ initial }: { initial: Cue }) {
         const tone = padColorList[pad]
         let color: string
         if (slot && tone && engine?.isLoaded(song, pad)) {
-          color = pattern[pad] && position !== null ? (pulsing ? tone.pulse : tone.on) : tone.off
+          color = pattern[pad] && position !== null ? tone.steps[pulseStep] : tone.off
         } else if (slot) {
           // 音源が届くまでは空きパッドと同じ見た目
           color = emptyColor(0)

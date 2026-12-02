@@ -75,8 +75,25 @@ export class MixerEngine {
   position(): number | null {
     const deck = this.deck
     if (!this.wanted || !deck || deck.startedAt === null) return null
-    const elapsed = this.ctx.currentTime - deck.startedAt
+    const elapsed = this.heardTime() - deck.startedAt
     return elapsed < 0 ? null : elapsed % deck.loop
+  }
+
+  /**
+   * いまスピーカーから出ている音の時刻(AudioContext の時間軸)。
+   * currentTime は音声処理のまとまりごとに段階的に進み、実際に聞こえるのは出力の遅れの分だけ後になる。
+   * 画面の描画には、遅れを含めて滑らかに進む時刻を使う。
+   */
+  private heardTime(): number {
+    const { ctx } = this
+    const stamp = ctx.getOutputTimestamp?.()
+    if (stamp?.contextTime && stamp.performanceTime) {
+      const time = stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000
+      // 取得できた値がおかしいとき(一部の環境で古い値が返る)は使わない
+      if (Math.abs(time - ctx.currentTime) < 1) return time
+    }
+    const latency = (ctx as AudioContext & { outputLatency?: number }).outputLatency || ctx.baseLatency || 0
+    return ctx.currentTime - latency
   }
 
   isLoaded(song: Song, pad: number): boolean {
