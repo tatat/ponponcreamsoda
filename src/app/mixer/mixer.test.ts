@@ -214,3 +214,57 @@ describe('QR の往復', () => {
     })
   })
 })
+
+describe('qrSvg', () => {
+  it('QR の黒いセルを、余白つきの SVG にする', async () => {
+    const { default: qrcode } = await import('qrcode-generator')
+    const { qrSvg } = await import('./cards/qr-svg')
+
+    const url = buildCueUrl('https://example.com', 'a1', on(0, 2, 3))
+    const qr = qrcode(0, 'M')
+    qr.addData(url)
+    qr.make()
+    const count = qr.getModuleCount()
+    let dark = 0
+    for (let row = 0; row < count; row++) for (let col = 0; col < count; col++) if (qr.isDark(row, col)) dark++
+
+    const svg = qrSvg(url)
+    expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true)
+    expect(svg).toContain(`viewBox="0 0 ${count + 8} ${count + 8}"`)
+
+    // 矩形の幅の合計が、黒いセルの数と一致する
+    const widths = [...svg.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)].map((match) => Number(match[3]))
+    expect(widths.reduce((sum, width) => sum + width, 0)).toBe(dark)
+    // 余白の内側から始まる
+    const starts = [...svg.matchAll(/M(\d+) (\d+)h/g)].flatMap((match) => [Number(match[1]), Number(match[2])])
+    expect(Math.min(...starts)).toBe(4)
+  })
+})
+
+describe('cardFileName', () => {
+  it('曲 ID とパターンをファイル名にし、公開用でない URL はホスト名を付ける', async () => {
+    const { cardFileName } = await import('./cards/qr-svg')
+    expect(cardFileName('a1', on(0, 2, 3), null)).toBe('mixer-a1-1011.svg')
+    expect(cardFileName('a1', on(0, 2, 3), 'http://localhost:3210')).toBe('mixer-a1-1011-localhost-3210.svg')
+  })
+})
+
+describe('カード用の URL', () => {
+  it('入力からオリジンを取り出す', async () => {
+    const { normalizeOrigin } = await import('./cards/qr-svg')
+    expect(normalizeOrigin('https://example.com')).toBe('https://example.com')
+    expect(normalizeOrigin(' https://example.com/mixer/?s=a1 ')).toBe('https://example.com')
+    expect(normalizeOrigin('http://localhost:3210/')).toBe('http://localhost:3210')
+    expect(normalizeOrigin('example.com')).toBeNull()
+    expect(normalizeOrigin('ftp://example.com')).toBeNull()
+    expect(normalizeOrigin('')).toBeNull()
+  })
+
+  it('公開用でない URL を見分ける', async () => {
+    const { isLocalOrigin } = await import('./cards/qr-svg')
+    expect(isLocalOrigin('https://example.com')).toBe(false)
+    expect(isLocalOrigin('http://example.com')).toBe(true)
+    expect(isLocalOrigin('https://localhost:3210')).toBe(true)
+    expect(isLocalOrigin('https://192.168.0.10:3210')).toBe(true)
+  })
+})
