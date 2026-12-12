@@ -10,73 +10,17 @@ import type { ItemList, Item } from './item-list-type'
 export const itemList: ItemList = {
   newReleases: [
     {
-      itemType: 'group',
-      name: 'イラスト本 3 - 3冊セット（クリアファイル付き）',
-      description: (
-        <div>
-          <p style={{ margin: 0 }}>『Now』『embalm』『A SONG RUNS THROUGH WORLD』</p>
-          <p style={{ margin: '0.5rem 0 0 0' }}>3冊セットでの購入で、特典としてクリアファイルが付きます。</p>
-        </div>
-      ),
-      imageUrls: ['/images/item-list/clear-folder-01-b.png', '/images/item-list/clear-folder-01-f.png'],
+      itemType: 'book',
+      name: '漫画本 4',
+      imageUrl: '/images/item-list/book-07.jpg',
+      bookType: 'manga',
+      colorType: 'monochrome',
       availability: {
         venue: 'available',
-        onlinePhysical: 'available',
-        onlineDigital: 'notApplicable',
+        onlinePhysical: 'preparing',
+        onlineDigital: 'preparing',
       },
-      links: {
-        onlinePhysical: ['https://ponponcreamsoda.booth.pm/items/7731978'],
-      },
-      items: [
-        {
-          itemType: 'book',
-          name: 'Now',
-          imageUrl: '/images/item-list/book-06-1.jpg',
-          links: {
-            onlinePhysical: ['https://ponponcreamsoda.booth.pm/items/7732114'],
-          },
-          bookType: 'illustration',
-          colorType: 'fullColor',
-          availability: {
-            venue: 'available',
-            onlinePhysical: 'available',
-            onlineDigital: 'notApplicable',
-          },
-          price: '400yen',
-        },
-        {
-          itemType: 'book',
-          name: 'embalm',
-          imageUrl: '/images/item-list/book-06-2.jpg',
-          links: {
-            onlinePhysical: ['https://ponponcreamsoda.booth.pm/items/7732119'],
-          },
-          bookType: 'illustration',
-          colorType: 'fullColor',
-          availability: {
-            venue: 'available',
-            onlinePhysical: 'available',
-            onlineDigital: 'notApplicable',
-          },
-          price: '400yen',
-        },
-        {
-          itemType: 'book',
-          name: 'A SONG RUNS THROUGH WORLD',
-          imageUrl: '/images/item-list/book-06-3.jpg',
-          links: {
-            onlinePhysical: ['https://ponponcreamsoda.booth.pm/items/7732094'],
-          },
-          bookType: 'illustration',
-          colorType: 'fullColor',
-          availability: {
-            venue: 'available',
-            onlinePhysical: 'available',
-            onlineDigital: 'notApplicable',
-          },
-          price: '400yen',
-        },
-      ],
+      price: '500yen',
     },
   ],
   backCatalog: [
@@ -166,6 +110,75 @@ export const itemList: ItemList = {
         onlineDigital: 'preparing',
       },
       price: '500yen',
+    },
+    {
+      itemType: 'group',
+      name: 'イラスト本 3 - 3冊セット（クリアファイル付き）',
+      description: (
+        <div>
+          <p style={{ margin: 0 }}>『Now』『embalm』『A SONG RUNS THROUGH WORLD』</p>
+          <p style={{ margin: '0.5rem 0 0 0' }}>3冊セットでの購入で、特典としてクリアファイルが付きます。</p>
+        </div>
+      ),
+      imageUrls: ['/images/item-list/clear-folder-01-b.png', '/images/item-list/clear-folder-01-f.png'],
+      availability: {
+        venue: 'available',
+        onlinePhysical: 'available',
+        onlineDigital: 'notApplicable',
+      },
+      links: {
+        onlinePhysical: ['https://ponponcreamsoda.booth.pm/items/7731978'],
+      },
+      items: [
+        {
+          itemType: 'book',
+          name: 'Now',
+          imageUrl: '/images/item-list/book-06-1.jpg',
+          links: {
+            onlinePhysical: ['https://ponponcreamsoda.booth.pm/items/7732114'],
+          },
+          bookType: 'illustration',
+          colorType: 'fullColor',
+          availability: {
+            venue: 'available',
+            onlinePhysical: 'available',
+            onlineDigital: 'notApplicable',
+          },
+          price: '400yen',
+        },
+        {
+          itemType: 'book',
+          name: 'embalm',
+          imageUrl: '/images/item-list/book-06-2.jpg',
+          links: {
+            onlinePhysical: ['https://ponponcreamsoda.booth.pm/items/7732119'],
+          },
+          bookType: 'illustration',
+          colorType: 'fullColor',
+          availability: {
+            venue: 'available',
+            onlinePhysical: 'available',
+            onlineDigital: 'notApplicable',
+          },
+          price: '400yen',
+        },
+        {
+          itemType: 'book',
+          name: 'A SONG RUNS THROUGH WORLD',
+          imageUrl: '/images/item-list/book-06-3.jpg',
+          links: {
+            onlinePhysical: ['https://ponponcreamsoda.booth.pm/items/7732094'],
+          },
+          bookType: 'illustration',
+          colorType: 'fullColor',
+          availability: {
+            venue: 'available',
+            onlinePhysical: 'available',
+            onlineDigital: 'notApplicable',
+          },
+          price: '400yen',
+        },
+      ],
     },
   ],
   stickers: [

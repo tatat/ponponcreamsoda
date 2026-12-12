@@ -85,6 +85,18 @@ const useStyles = () => {
           transform: scale(1.05);
         }
       `,
+      // Square frame for a lone featured book, so a portrait cover fills most of the card.
+      soloImageWrapper: css`
+        height: auto;
+        aspect-ratio: 1 / 1;
+        position: relative;
+      `,
+      // Sized by its own aspect ratio (html2canvas ignores object-fit).
+      soloImage: css`
+        position: absolute;
+        inset: 0;
+        margin: auto;
+      `,
       websiteLink: css`
         text-decoration: none;
         color: inherit;
@@ -103,19 +115,25 @@ export const BookItem = ({
   item,
   isFeatured = false,
   inGroup = false,
+  isSolo = false,
 }: {
   item: ItemBook
   isFeatured?: boolean
   inGroup?: boolean
+  isSolo?: boolean
 }) => {
   const styles = useStyles()
 
   const imageElement = (
     <div
-      css={isFeatured ? styles.featuredImageWrapper : styles.itemImageWrapper}
+      css={[isFeatured ? styles.featuredImageWrapper : styles.itemImageWrapper, isSolo && styles.soloImageWrapper]}
       data-testid={isFeatured ? 'featured-image-wrapper' : 'image-wrapper'}
     >
-      <img src={item.imageUrl} alt={item.name} css={isFeatured ? styles.featuredImage : styles.itemImage} />
+      <img
+        src={item.imageUrl}
+        alt={item.name}
+        css={[isFeatured ? styles.featuredImage : styles.itemImage, isSolo && styles.soloImage]}
+      />
     </div>
   )
 

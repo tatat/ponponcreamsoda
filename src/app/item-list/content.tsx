@@ -243,6 +243,15 @@ const useStyles = (enableAnimation: boolean = false) => {
           max-width: 600px;
         }
       `,
+      // A lone book takes one column of a two-column featured grid, centered.
+      featuredGridSolo: css`
+        grid-template-columns: calc((100% - 1rem) / 2);
+        justify-content: center;
+
+        @media ${theme.breakpoints.compact} {
+          grid-template-columns: 1fr;
+        }
+      `,
       featuredGroupWrapper: css`
         grid-column: 1 / -1;
         width: 100%;
@@ -530,19 +539,23 @@ export default function ItemListContent() {
             <h2 css={styles.sectionTitle}>新刊</h2>
           </div>
           <div css={styles.featuredGridWrapper}>
-            {groupItemsByType(itemList.newReleases).map((group, groupIndex) => (
-              <div key={`group-${groupIndex}`} css={styles.featuredGrid}>
-                {group.map((item, itemIndex) => {
-                  if (isGroupItem(item)) {
-                    return <GroupItemComponent key={`item-${itemIndex}`} item={item} isFeatured={true} />
-                  }
-                  if (item.itemType === 'book') {
-                    return <BookItem key={`item-${itemIndex}`} item={item} isFeatured={true} />
-                  }
-                  return null
-                })}
-              </div>
-            ))}
+            {groupItemsByType(itemList.newReleases).map((group, groupIndex) => {
+              const isSolo = group.length === 1 && group[0]?.itemType === 'book'
+
+              return (
+                <div key={`group-${groupIndex}`} css={[styles.featuredGrid, isSolo && styles.featuredGridSolo]}>
+                  {group.map((item, itemIndex) => {
+                    if (isGroupItem(item)) {
+                      return <GroupItemComponent key={`item-${itemIndex}`} item={item} isFeatured={true} />
+                    }
+                    if (item.itemType === 'book') {
+                      return <BookItem key={`item-${itemIndex}`} item={item} isFeatured={true} isSolo={isSolo} />
+                    }
+                    return null
+                  })}
+                </div>
+              )
+            })}
           </div>
         </section>
 
