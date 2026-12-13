@@ -518,7 +518,7 @@ export default function ItemListContent() {
 
         <header css={styles.header}>
           <img src="/images/logo-kana-brown.png" alt="Pon Pon Creamsoda" css={styles.logoImage} />
-          <p css={styles.subtitle}>〜お品書き〜</p>
+          <p css={styles.subtitle}>〜COMITIA 158 み45b お品書き〜</p>
           <button data-html2canvas-ignore css={styles.downloadButton} onClick={handleDownloadImage}>
             画像としてダウンロード
           </button>
